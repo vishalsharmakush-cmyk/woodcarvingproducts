@@ -1,37 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  /* Luxury Color Palette */
-  --color-obsidian: #0B0B0B;
-  --color-charcoal: #1A1A1A;
-  --color-graphite: #2D2D2D;
-  --color-ash: #4A4A4A;
-  --color-silver: #8A8A8A;
-  --color-pearl: #F5F0EB;
-  --color-ivory: #FAF8F5;
-  --color-white: #FFFFFF;
+  /* ── Luxury Color Palette ─────────────────────────────── */
+  --color-obsidian:     #0B0B0B;
+  --color-charcoal:     #1A1A1A;
+  --color-graphite:     #2D2D2D;
+  --color-ash:          #4A4A4A;
+  --color-silver:       #8A8A8A;
+  --color-pearl:        #F5F0EB;
+  --color-ivory:        #FAF8F5;
+  --color-white:        #FFFFFF;
 
-  --color-gold: #C6A15B;
-  --color-gold-light: #D4B87A;
-  --color-gold-dark: #A8873D;
+  --color-gold:         #C6A15B;
+  --color-gold-light:   #D4B87A;
+  --color-gold-dark:    #A8873D;
 
-  --color-walnut: #5C3D2E;
-  --color-teak: #B8860B;
-  --color-rosewood: #65000B;
+  --color-walnut:       #5C3D2E;
+  --color-teak:         #B8860B;
+  --color-rosewood:     #65000B;
 
-  /* Typography */
+  /* ── Typography ──────────────────────────────────────── */
   --font-heading: "Playfair Display", Georgia, serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-body:    "Inter", system-ui, sans-serif;
 
-  /* Spacing scale overrides for luxury whitespace */
-  --spacing-section: 8rem;
+  /* ── Spacing ─────────────────────────────────────────── */
+  --spacing-section:    8rem;
   --spacing-section-sm: 5rem;
 
-  /* Transitions */
-  --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+  /* ── Easing curves ───────────────────────────────────── */
+  --ease-luxury:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-expo:  cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
-/* Base styles */
+/* ── Base ─────────────────────────────────────────────── */
 body {
   font-family: var(--font-body);
   color: var(--color-obsidian);
@@ -40,56 +42,110 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Luxury heading defaults */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
   font-weight: 400;
   letter-spacing: -0.02em;
 }
 
-/* Smooth scroll */
 html {
   scroll-behavior: smooth;
 }
 
-/* Selection color */
 ::selection {
   background-color: var(--color-gold);
   color: var(--color-white);
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--color-ivory);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-silver);
-  border-radius: 3px;
-}
+/* ── Custom scrollbar ────────────────────────────────── */
+::-webkit-scrollbar         { width: 5px; }
+::-webkit-scrollbar-track   { background: var(--color-ivory); }
+::-webkit-scrollbar-thumb   { background: var(--color-silver); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-ash); }
 
-/* Utility animations */
+/* ── Animations ──────────────────────────────────────── */
+
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fade-in-slow {
   from { opacity: 0; }
-  to { opacity: 1; }
+  to   { opacity: 1; }
 }
 
-.animate-fade-in {
-  animation: fade-in 0.8s var(--ease-luxury) both;
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-.animate-fade-in-slow {
-  animation: fade-in-slow 1.2s var(--ease-luxury) both;
+@keyframes fade-in-left {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 
-.animate-delay-1 { animation-delay: 0.1s; }
-.animate-delay-2 { animation-delay: 0.2s; }
-.animate-delay-3 { animation-delay: 0.3s; }
-.animate-delay-4 { animation-delay: 0.4s; }
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes line-grow {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+
+.animate-fade-in       { animation: fade-in       0.8s  var(--ease-luxury) both; }
+.animate-fade-in-slow  { animation: fade-in-slow  1.2s  var(--ease-luxury) both; }
+.animate-fade-in-up    { animation: fade-in-up    0.9s  var(--ease-luxury) both; }
+.animate-fade-in-left  { animation: fade-in-left  0.7s  var(--ease-luxury) both; }
+.animate-scale-in      { animation: scale-in      0.6s  var(--ease-luxury) both; }
+
+.animate-delay-1  { animation-delay: 0.08s; }
+.animate-delay-2  { animation-delay: 0.18s; }
+.animate-delay-3  { animation-delay: 0.28s; }
+.animate-delay-4  { animation-delay: 0.40s; }
+.animate-delay-5  { animation-delay: 0.55s; }
+.animate-delay-6  { animation-delay: 0.70s; }
+
+/* ── Luxury shimmer (loading skeleton) ───────────────── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-pearl) 25%,
+    #ece8e2 50%,
+    var(--color-pearl) 75%
+  );
+  background-size: 200% auto;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* ── Gold underline link ─────────────────────────────── */
+.link-gold {
+  position: relative;
+  display: inline-block;
+  color: var(--color-gold);
+  text-decoration: none;
+}
+.link-gold::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  height: 1px;
+  width: 0;
+  background: var(--color-gold);
+  transition: width 0.4s var(--ease-luxury);
+}
+.link-gold:hover::after { width: 100%; }
+
+/* ── Focus ring ──────────────────────────────────────── */
+*:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
