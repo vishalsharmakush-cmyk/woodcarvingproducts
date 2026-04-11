@@ -201,6 +201,54 @@ export async function approveChange(id: string): Promise<void> {
   });
 }
 
+// ─── Admin: approve with edits (admin corrects data before publishing) ──────
+
+export async function approveChangeWithEdits(
+  id: string,
+  edits: Partial<Product>
+): Promise<void> {
+  const user = await requireAdmin();
+  const admin = createAdminClient();
+
+  const { data: change, error: fetchError } = await admin
+    .from("pending_changes")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (fetchError || !change) throw new Error("Change not found");
+  if (change.review_status !== "pending") throw new Error("Change is no longer pending");
+
+  const merged = { ...(change.after_snapshot as object ?? {}), ...edits };
+
+  if (change.change_type === "create") {
+    const { error } = await admin.from("products").insert({ ...merged, status: "live" });
+    if (error) throw error;
+  } else if (change.change_type === "update" && change.product_id) {
+    const { error } = await admin.from("products").update(merged).eq("id", change.product_id);
+    if (error) throw error;
+  }
+
+  await admin
+    .from("pending_changes")
+    .update({
+      after_snapshot: merged,
+      review_status: "approved",
+      reviewed_by: user.id,
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+
+  await admin.from("audit_logs").insert({
+    action: "change.approved_with_edits",
+    entity_type: "pending_change",
+    entity_id: id,
+    actor_id: user.id,
+    actor_role: "admin",
+    metadata: { change_type: change.change_type, product_id: change.product_id },
+  });
+}
+
 // ─── Admin: reject a pending change ──────────────────────────
 
 export async function rejectChange(id: string, reason: string): Promise<void> {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/actions/auth";
 import {
@@ -12,6 +13,8 @@ import {
   ExternalLink,
   ClipboardCheck,
   Store,
+  Menu,
+  X,
 } from "lucide-react";
 
 interface NavItem {
@@ -27,6 +30,7 @@ interface AdminSidebarProps {
 
 export function AdminSidebar({ pendingCount = 0 }: AdminSidebarProps) {
   const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const NAV_ITEMS: NavItem[] = [
     { href: "/admin",           label: "Dashboard",  icon: LayoutDashboard },
@@ -36,16 +40,8 @@ export function AdminSidebar({ pendingCount = 0 }: AdminSidebarProps) {
     { href: "/admin/inquiries", label: "Inquiries",  icon: MessageSquare },
   ];
 
-  return (
-    <aside className="w-64 bg-obsidian min-h-screen flex flex-col">
-      {/* Logo */}
-      <div className="p-6 border-b border-graphite">
-        <Link href="/admin">
-          <span className="font-heading text-2xl text-ivory">HYS</span>
-          <span className="text-xs text-gold ml-2 tracking-wider uppercase">Admin</span>
-        </Link>
-      </div>
-
+  const navContent = (
+    <>
       {/* Nav */}
       <nav className="flex-1 p-4 space-y-1">
         {NAV_ITEMS.map((item) => {
@@ -57,6 +53,7 @@ export function AdminSidebar({ pendingCount = 0 }: AdminSidebarProps) {
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => setMobileOpen(false)}
               className={cn(
                 "flex items-center justify-between px-4 py-3 rounded text-sm transition-colors",
                 isActive
@@ -83,6 +80,7 @@ export function AdminSidebar({ pendingCount = 0 }: AdminSidebarProps) {
         <Link
           href="/"
           target="_blank"
+          onClick={() => setMobileOpen(false)}
           className="flex items-center gap-3 px-4 py-3 text-sm text-silver hover:text-ivory transition-colors"
         >
           <ExternalLink className="w-4 h-4" />
@@ -98,6 +96,54 @@ export function AdminSidebar({ pendingCount = 0 }: AdminSidebarProps) {
           </button>
         </form>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile top bar */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-obsidian flex items-center justify-between px-4 py-3 border-b border-graphite">
+        <Link href="/admin">
+          <span className="font-heading text-xl text-ivory">HYS</span>
+          <span className="text-xs text-gold ml-2 tracking-wider uppercase">Admin</span>
+        </Link>
+        <button
+          onClick={() => setMobileOpen((o) => !o)}
+          className="text-silver hover:text-ivory transition-colors p-1"
+        >
+          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+      </div>
+
+      {/* Mobile drawer overlay */}
+      {mobileOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-30 bg-black/50"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      {/* Mobile drawer */}
+      <aside
+        className={cn(
+          "lg:hidden fixed top-12 left-0 bottom-0 z-40 w-64 bg-obsidian flex flex-col transition-transform duration-300",
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        )}
+      >
+        {navContent}
+      </aside>
+
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:flex w-64 bg-obsidian min-h-screen flex-col flex-shrink-0">
+        {/* Logo */}
+        <div className="p-6 border-b border-graphite">
+          <Link href="/admin">
+            <span className="font-heading text-2xl text-ivory">HYS</span>
+            <span className="text-xs text-gold ml-2 tracking-wider uppercase">Admin</span>
+          </Link>
+        </div>
+        {navContent}
+      </aside>
+    </>
   );
 }

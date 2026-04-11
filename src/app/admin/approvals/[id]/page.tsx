@@ -1,5 +1,6 @@
 import { getPendingChange } from "@/actions/vendor";
 import { ApprovalActions } from "@/components/admin/approval-actions";
+import { ApprovalEditForm } from "@/components/admin/approval-edit-form";
 import { getImageUrl, formatDate } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -89,9 +90,12 @@ export default async function ApprovalDetailPage({ params }: Props) {
           </p>
         </div>
 
-        {/* Approve / Reject actions */}
+        {/* Approve / Reject / Edit actions */}
         {change.review_status === "pending" && (
-          <ApprovalActions changeId={change.id} />
+          <div className="flex flex-wrap gap-2">
+            <ApprovalEditForm changeId={change.id} snapshot={after ?? {}} />
+            <ApprovalActions changeId={change.id} />
+          </div>
         )}
       </div>
 
@@ -224,6 +228,11 @@ export default async function ApprovalDetailPage({ params }: Props) {
           )}
         </div>
       </div>
+
+      {/* Edit before approve — full form below comparison */}
+      {change.review_status === "pending" && after && (
+        <ApprovalEditForm changeId={change.id} snapshot={after} />
+      )}
     </div>
   );
 }

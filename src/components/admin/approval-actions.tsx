@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { approveChange, rejectChange } from "@/actions/vendor";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, XCircle, Loader2 } from "lucide-react";
@@ -11,7 +10,6 @@ interface Props {
 }
 
 export function ApprovalActions({ changeId }: Props) {
-  const router = useRouter();
   const [state, setState] = useState<"idle" | "approving" | "rejecting">("idle");
   const [showRejectForm, setShowRejectForm] = useState(false);
   const [reason, setReason] = useState("");
@@ -22,8 +20,7 @@ export function ApprovalActions({ changeId }: Props) {
     setError(null);
     try {
       await approveChange(changeId);
-      router.push("/admin/approvals");
-      router.refresh();
+      window.location.href = "/admin/approvals";
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to approve");
       setState("idle");
@@ -39,11 +36,10 @@ export function ApprovalActions({ changeId }: Props) {
     setError(null);
     try {
       await rejectChange(changeId, reason.trim());
-      router.push("/admin/approvals");
-      router.refresh();
+      window.location.href = "/admin/approvals";
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to reject");
-      setState("rejecting");
+      setState("idle");
     }
   };
 
