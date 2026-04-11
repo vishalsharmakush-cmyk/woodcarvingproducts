@@ -5,74 +5,59 @@ import { useRef, useState, useCallback } from "react";
 interface Props {
   src: string;
   alt: string;
-  zoom?: number;      // default 3×
-  lensSize?: number;  // diameter in px, default 180
+  zoom?: number;
+  lensSize?: number;
 }
 
-export function ImageMagnifier({ src, alt, zoom = 3, lensSize = 180 }: Props) {
+export function ImageMagnifier({ src, alt, zoom = 4, lensSize = 200 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const half = lensSize / 2;
 
-  const [lens, setLens] = useState<{
-    visible: boolean;
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-  }>({ visible: false, x: 0, y: 0, w: 0, h: 0 });
+  const [pos, setPos] = useState<{
+    x: number; y: number; w: number; h: number; show: boolean;
+  }>({ x: 0, y: 0, w: 0, h: 0, show: false });
 
-  const calculate = useCallback(
-    (clientX: number, clientY: number) => {
-      const container = containerRef.current;
-      if (!container) return;
+  const onMove = useCallback((clientX: number, clientY: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setPos({
+      x: Math.max(half, Math.min(r.width  - half, clientX - r.left)),
+      y: Math.max(half, Math.min(r.height - half, clientY - r.top)),
+      w: r.width,
+      h: r.height,
+      show: true,
+    });
+  }, [half]);
 
-      const rect = container.getBoundingClientRect();
-      const x = Math.max(half, Math.min(rect.width  - half, clientX - rect.left));
-      const y = Math.max(half, Math.min(rect.height - half, clientY - rect.top));
-
-      setLens({ visible: true, x, y, w: rect.width, h: rect.height });
-    },
-    [half]
-  );
-
-  const handleMouseMove  = (e: React.MouseEvent) => calculate(e.clientX, e.clientY);
-  const handleMouseLeave = ()                     => setLens((l) => ({ ...l, visible: false }));
-  const handleTouchMove  = (e: React.TouchEvent) => { const t = e.touches[0]; calculate(t.clientX, t.clientY); };
-  const handleTouchEnd   = ()                     => setLens((l) => ({ ...l, visible: false }));
+  const onLeave = useCallback(() => setPos(p => ({ ...p, show: false })), []);
 
   return (
     <div
       ref={containerRef}
       className="relative w-full h-full overflow-hidden select-none cursor-crosshair"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
+      onMouseMove={e => onMove(e.clientX, e.clientY)}
+      onMouseLeave={onLeave}
+      onTouchMove={e => { const t = e.touches[0]; onMove(t.clientX, t.clientY); }}
+      onTouchEnd={onLeave}
     >
-      {/* Base image */}
+      {/* Main image */}
       <img src={src} alt={alt} className="w-full h-full object-cover" draggable={false} />
 
-      {lens.visible && (
+      {pos.show && (
         <>
-          {/* Subtle vignette */}
-          <div className="absolute inset-0 bg-obsidian/10 pointer-events-none" />
+          {/* Dim the rest of the image slightly */}
+          <div className="absolute inset-0 bg-black/25 pointer-events-none" />
 
           {/* Lens circle */}
           <div
-            className="absolute pointer-events-none rounded-full border-2 border-gold/60 overflow-hidden shadow-[0_0_0_1px_rgba(0,0,0,0.15),0_8px_32px_rgba(0,0,0,0.3)]"
-            style={{
-              width:  lensSize,
-              height: lensSize,
-              left:   lens.x - half,
-              top:    lens.y - half,
-            }}
+            className="absolute pointer-events-none rounded-full overflow-hidden border-[3px] border-gold/80 shadow-[0_0_0_1px_rgba(0,0,0,0.2),0_8px_40px_rgba(0,0,0,0.4)]"
+            style={{ width: lensSize, height: lensSize, left: pos.x - half, top: pos.y - half }}
           >
             {/*
-              Zoomed image inside the lens.
-              Sized to zoom × container so object-cover applies identical
-              cropping as the main image — then translated so the cursor
-              point sits exactly at the lens centre.
-              left = half - x*zoom  →  position x*zoom aligns to lens centre
+              Place the full-size image inside the lens, offset so the cursor
+              sits at the lens centre. Then scale(zoom) from the cursor point —
+              CSS keeps the cursor at the centre while zooming everything around it.
             */}
             <img
               src={src}
@@ -80,20 +65,22 @@ export function ImageMagnifier({ src, alt, zoom = 3, lensSize = 180 }: Props) {
               aria-hidden
               draggable={false}
               style={{
-                position: "absolute",
-                width:    lens.w * zoom,
-                height:   lens.h * zoom,
-                objectFit: "cover",
-                left:     half - lens.x * zoom,
-                top:      half - lens.y * zoom,
+                position:        "absolute",
+                width:           pos.w,
+                height:          pos.h,
+                objectFit:       "cover",
+                left:            half - pos.x,
+                top:             half - pos.y,
+                transform:       `scale(${zoom})`,
+                transformOrigin: `${pos.x}px ${pos.y}px`,
               }}
             />
           </div>
 
-          {/* Crosshair dot */}
+          {/* Gold dot at cursor centre */}
           <div
-            className="absolute pointer-events-none w-1.5 h-1.5 rounded-full bg-gold/80 -translate-x-1/2 -translate-y-1/2"
-            style={{ left: lens.x, top: lens.y }}
+            className="absolute pointer-events-none w-2 h-2 rounded-full bg-gold border border-white/60 -translate-x-1/2 -translate-y-1/2"
+            style={{ left: pos.x, top: pos.y }}
           />
         </>
       )}
