@@ -57,8 +57,9 @@ export default function ProductEditPage() {
   const [careInstructions, setCareInstructions]   = useState("");
   const [isCustomAvailable, setIsCustomAvailable] = useState(true);
 
-  // Upload
-  const [uploading, setUploading]   = useState(false);
+  // Upload — counter so multiple concurrent uploads track correctly
+  const [uploadingCount, setUploadingCount] = useState(0);
+  const uploading = uploadingCount > 0;
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   // Approval
@@ -93,7 +94,7 @@ export default function ProductEditPage() {
 
   const handleImageUpload = async (file: File) => {
     setUploadError(null);
-    setUploading(true);
+    setUploadingCount((c) => c + 1);
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -102,7 +103,7 @@ export default function ProductEditPage() {
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "Upload failed. Please try again.");
     } finally {
-      setUploading(false);
+      setUploadingCount((c) => c - 1);
     }
   };
 
@@ -355,30 +356,50 @@ export default function ProductEditPage() {
 
         {/* ── Images ── */}
         <div className="space-y-4">
-          <label className="block text-sm tracking-wide uppercase text-ash">
-            Product Images
-          </label>
-          <div className="flex flex-wrap gap-4 mb-3">
-            {images.map((img, i) => (
-              <div key={i} className="relative w-24 h-24 group">
-                <img src={getImageUrl(img)} alt={`Product image ${i + 1}`} className="w-full h-full object-cover" />
-                <button
-                  onClick={() => removeImage(i)}
-                  className="absolute -top-2 -right-2 bg-obsidian text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </div>
-            ))}
+          <div className="flex items-center justify-between">
+            <label className="block text-sm font-medium text-ash">
+              Product Images
+            </label>
+            {images.length > 0 && (
+              <span className="text-xs text-silver">
+                {images.length} photo{images.length > 1 ? "s" : ""} · First = cover
+              </span>
+            )}
           </div>
+
+          {images.length > 0 && (
+            <div className="flex flex-wrap gap-3">
+              {images.map((img, i) => (
+                <div key={i} className="relative group">
+                  <img
+                    src={getImageUrl(img)}
+                    alt={`Product image ${i + 1}`}
+                    className="w-24 h-24 object-cover"
+                  />
+                  {i === 0 && (
+                    <span className="absolute bottom-0 left-0 right-0 text-center text-[9px] uppercase tracking-wider bg-obsidian/70 text-gold py-0.5">
+                      Cover
+                    </span>
+                  )}
+                  <button
+                    onClick={() => removeImage(i)}
+                    className="absolute -top-2 -right-2 bg-obsidian text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           <SmartUpload
             onFile={handleImageUpload}
             onError={setUploadError}
             uploading={uploading}
-            label=""
+            label={images.length === 0 ? "Add Photos" : "Add More Photos"}
           />
           {uploadError && (
-            <p className="text-sm text-red-500 mt-2">{uploadError}</p>
+            <p className="text-sm text-red-500">{uploadError}</p>
           )}
         </div>
 

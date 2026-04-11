@@ -24,21 +24,21 @@ export function SmartUpload({ onFile, onError, uploading = false, label = "Add P
   const gallRef  = useRef<HTMLInputElement>(null);
 
   const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
     e.target.value = "";
 
-    if (!ALLOWED_TYPES.includes(file.type) && !file.type.startsWith("image/")) {
-      onError?.("Invalid file type. Only JPEG, PNG, WebP, and AVIF are allowed.");
-      return;
-    }
-
-    try {
-      // Compress all images before upload — keeps size well under 10 MB
-      const compressed = await compressImage(file);
-      onFile(compressed);
-    } catch {
-      onError?.("Could not process image. Please try a different file.");
+    for (const file of files) {
+      if (!ALLOWED_TYPES.includes(file.type) && !file.type.startsWith("image/")) {
+        onError?.("Invalid file type. Only JPEG, PNG, WebP, and AVIF are allowed.");
+        continue;
+      }
+      try {
+        const compressed = await compressImage(file);
+        onFile(compressed);
+      } catch {
+        onError?.("Could not process image. Please try a different file.");
+      }
     }
   };
 
@@ -82,7 +82,7 @@ export function SmartUpload({ onFile, onError, uploading = false, label = "Add P
       </div>
 
       <p className="text-[10px] text-silver/70">
-        For product photos, use Rear Camera in good natural light. Max 10 MB · JPEG / PNG / WebP
+        Gallery se multiple photos ek saath select kar sakte ho · Max 10 MB · JPEG / PNG / WebP
       </p>
 
       {/* Hidden inputs */}
@@ -94,10 +94,12 @@ export function SmartUpload({ onFile, onError, uploading = false, label = "Add P
         className="hidden"
         onChange={handleChange}
       />
+      {/* multiple — allows selecting several gallery photos at once */}
       <input
         ref={gallRef}
         type="file"
         accept="image/*"
+        multiple
         className="hidden"
         onChange={handleChange}
       />

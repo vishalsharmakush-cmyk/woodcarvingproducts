@@ -33,14 +33,15 @@ export function VendorSubmitForm({ vendorId }: Props) {
   const [images,       setImages]       = useState<string[]>([]);
   const [vendorNote,   setVendorNote]   = useState("");
 
-  const [saving,   setSaving]   = useState(false);
-  const [error,    setError]    = useState<string | null>(null);
-  const [success,  setSuccess]  = useState(false);
-  const [uploading,setUploading]= useState(false);
-  const [preview,  setPreview]  = useState(false);
+  const [saving,        setSaving]        = useState(false);
+  const [error,         setError]         = useState<string | null>(null);
+  const [success,       setSuccess]       = useState(false);
+  const [uploadingCount,setUploadingCount]= useState(0);
+  const uploading = uploadingCount > 0;
+  const [preview,       setPreview]       = useState(false);
 
   const handleImageUpload = async (file: File) => {
-    setUploading(true);
+    setUploadingCount((c) => c + 1);
     setError(null);
     try {
       const formData = new FormData();
@@ -50,7 +51,7 @@ export function VendorSubmitForm({ vendorId }: Props) {
     } catch {
       setError("Image upload failed. Max 10MB, JPEG/PNG/WebP only.");
     } finally {
-      setUploading(false);
+      setUploadingCount((c) => c - 1);
     }
   };
 
@@ -201,20 +202,45 @@ export function VendorSubmitForm({ vendorId }: Props) {
 
       {/* Images */}
       <div className="space-y-3">
-        <div className="flex flex-wrap gap-3 mb-2">
-          {images.map((img, i) => (
-            <div key={i} className="relative w-24 h-24 group">
-              <img src={getImageUrl(img)} alt={`Product ${i + 1}`} className="w-full h-full object-cover" />
-              <button
-                onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
-                className="absolute -top-2 -right-2 bg-obsidian text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </div>
-          ))}
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-medium text-ash">Product Photos</p>
+          {images.length > 0 && (
+            <span className="text-xs text-silver">
+              {images.length} photo{images.length > 1 ? "s" : ""} · First = cover
+            </span>
+          )}
         </div>
-        <SmartUpload onFile={handleImageUpload} uploading={uploading} label="Product Photos" />
+
+        {images.length > 0 && (
+          <div className="flex flex-wrap gap-3">
+            {images.map((img, i) => (
+              <div key={i} className="relative group">
+                <img
+                  src={getImageUrl(img)}
+                  alt={`Product ${i + 1}`}
+                  className="w-24 h-24 object-cover"
+                />
+                {i === 0 && (
+                  <span className="absolute bottom-0 left-0 right-0 text-center text-[9px] uppercase tracking-wider bg-obsidian/70 text-gold py-0.5">
+                    Cover
+                  </span>
+                )}
+                <button
+                  onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
+                  className="absolute -top-2 -right-2 bg-obsidian text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <SmartUpload
+          onFile={handleImageUpload}
+          uploading={uploading}
+          label={images.length === 0 ? "Add Photos" : "Add More Photos"}
+        />
       </div>
 
       {/* Note to admin */}
