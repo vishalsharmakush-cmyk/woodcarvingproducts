@@ -3,8 +3,12 @@
 import { useRef } from "react";
 import { Camera, Image as ImageIcon, SwitchCamera } from "lucide-react";
 
+const MAX_SIZE_MB = 10;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+
 interface Props {
   onFile: (file: File) => void;
+  onError?: (message: string) => void;
   uploading?: boolean;
   label?: string;
 }
@@ -18,14 +22,25 @@ interface Props {
  * On desktop, all three open the file picker (camera inputs degrade gracefully).
  * On mobile, camera inputs open the native camera app directly.
  */
-export function SmartUpload({ onFile, uploading = false, label = "Add Photo" }: Props) {
+export function SmartUpload({ onFile, onError, uploading = false, label = "Add Photo" }: Props) {
   const rearRef  = useRef<HTMLInputElement>(null);
   const frontRef = useRef<HTMLInputElement>(null);
   const gallRef  = useRef<HTMLInputElement>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) onFile(file);
+    if (!file) return;
+    if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+      onError?.(`File too large. Maximum size is ${MAX_SIZE_MB} MB.`);
+      e.target.value = "";
+      return;
+    }
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      onError?.("Invalid file type. Only JPEG, PNG, WebP, and AVIF are allowed.");
+      e.target.value = "";
+      return;
+    }
+    onFile(file);
     // Reset so same file can be re-selected
     e.target.value = "";
   };

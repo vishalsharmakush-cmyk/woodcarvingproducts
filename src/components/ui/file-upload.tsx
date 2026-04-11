@@ -87,7 +87,7 @@ export function FileUpload({
           onDragLeave={() => setDragActive(false)}
           onDrop={handleDrop}
           className={cn(
-            "border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors duration-300",
+            "relative border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors duration-300",
             dragActive ? "border-gold bg-gold/5" : "border-silver/30 hover:border-gold/50"
           )}
         >

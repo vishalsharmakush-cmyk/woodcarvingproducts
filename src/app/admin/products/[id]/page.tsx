@@ -57,6 +57,10 @@ export default function ProductEditPage() {
   const [careInstructions, setCareInstructions]   = useState("");
   const [isCustomAvailable, setIsCustomAvailable] = useState(true);
 
+  // Upload
+  const [uploading, setUploading]   = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
   // Approval
   const [vendorNote, setVendorNote] = useState("");
 
@@ -88,10 +92,18 @@ export default function ProductEditPage() {
   }, [isNew, params.id]);
 
   const handleImageUpload = async (file: File) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    const path = await uploadProductImage(formData);
-    setImages((prev) => [...prev, path]);
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const path = await uploadProductImage(formData);
+      setImages((prev) => [...prev, path]);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Upload failed. Please try again.");
+    } finally {
+      setUploading(false);
+    }
   };
 
   const removeImage = (index: number) => {
@@ -359,7 +371,15 @@ export default function ProductEditPage() {
               </div>
             ))}
           </div>
-          <SmartUpload onFile={handleImageUpload} label="" />
+          <SmartUpload
+            onFile={handleImageUpload}
+            onError={setUploadError}
+            uploading={uploading}
+            label=""
+          />
+          {uploadError && (
+            <p className="text-sm text-red-500 mt-2">{uploadError}</p>
+          )}
         </div>
 
         {/* ── Submit mode toggle + actions ── */}
