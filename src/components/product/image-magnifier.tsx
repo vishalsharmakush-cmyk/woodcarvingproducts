@@ -6,104 +6,89 @@ interface Props {
   src: string;
   alt: string;
   zoom?: number;      // default 3×
-  lensSize?: number;  // diameter in px, default 160
+  lensSize?: number;  // diameter in px, default 180
 }
 
-export function ImageMagnifier({ src, alt, zoom = 3, lensSize = 160 }: Props) {
-  const imgRef       = useRef<HTMLImageElement>(null);
+export function ImageMagnifier({ src, alt, zoom = 3, lensSize = 180 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const half         = lensSize / 2;
+  const half = lensSize / 2;
 
   const [lens, setLens] = useState<{
     visible: boolean;
     x: number;
     y: number;
-    bgX: number;
-    bgY: number;
-    bsW: number;
-    bsH: number;
-  }>({ visible: false, x: 0, y: 0, bgX: 0, bgY: 0, bsW: 0, bsH: 0 });
+    w: number;
+    h: number;
+  }>({ visible: false, x: 0, y: 0, w: 0, h: 0 });
 
   const calculate = useCallback(
     (clientX: number, clientY: number) => {
       const container = containerRef.current;
-      const img       = imgRef.current;
-      if (!container || !img) return;
+      if (!container) return;
 
       const rect = container.getBoundingClientRect();
-      const W    = rect.width;
-      const H    = rect.height;
+      const x = Math.max(half, Math.min(rect.width  - half, clientX - rect.left));
+      const y = Math.max(half, Math.min(rect.height - half, clientY - rect.top));
 
-      // Cursor position relative to container, clamped inside edges
-      let x = Math.max(half, Math.min(W - half, clientX - rect.left));
-      let y = Math.max(half, Math.min(H - half, clientY - rect.top));
-
-      // --- object-cover geometry ---
-      // figure out how the image is actually rendered inside the container
-      const natW  = img.naturalWidth  || W;
-      const natH  = img.naturalHeight || H;
-      const scale = Math.max(W / natW, H / natH);     // object-cover scale
-      const rW    = natW * scale;                      // rendered image width
-      const rH    = natH * scale;                      // rendered image height
-      const offX  = (W - rW) / 2;                     // horizontal offset (negative = cropped)
-      const offY  = (H - rH) / 2;                     // vertical   offset (negative = cropped)
-
-      // Background size in the lens = rendered image × zoom
-      const bsW = rW * zoom;
-      const bsH = rH * zoom;
-
-      // Map cursor to position inside the rendered image, then scale by zoom
-      // and offset so that point is centred in the lens
-      const bgX = -((x - offX) * zoom - half);
-      const bgY = -((y - offY) * zoom - half);
-
-      setLens({ visible: true, x, y, bgX, bgY, bsW, bsH });
+      setLens({ visible: true, x, y, w: rect.width, h: rect.height });
     },
-    [zoom, half]
+    [half]
   );
 
-  const handleMouseMove  = (e: React.MouseEvent)  => calculate(e.clientX, e.clientY);
-  const handleMouseLeave = ()                      => setLens((l) => ({ ...l, visible: false }));
-  const handleTouchMove  = (e: React.TouchEvent)  => { const t = e.touches[0]; calculate(t.clientX, t.clientY); };
-  const handleTouchEnd   = ()                      => setLens((l) => ({ ...l, visible: false }));
+  const handleMouseMove  = (e: React.MouseEvent) => calculate(e.clientX, e.clientY);
+  const handleMouseLeave = ()                     => setLens((l) => ({ ...l, visible: false }));
+  const handleTouchMove  = (e: React.TouchEvent) => { const t = e.touches[0]; calculate(t.clientX, t.clientY); };
+  const handleTouchEnd   = ()                     => setLens((l) => ({ ...l, visible: false }));
 
   return (
     <div
       ref={containerRef}
-      className="relative overflow-hidden select-none cursor-crosshair"
+      className="relative w-full h-full overflow-hidden select-none cursor-crosshair"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
       {/* Base image */}
-      <img
-        ref={imgRef}
-        src={src}
-        alt={alt}
-        className="w-full h-full object-cover"
-        draggable={false}
-      />
+      <img src={src} alt={alt} className="w-full h-full object-cover" draggable={false} />
 
       {lens.visible && (
         <>
           {/* Subtle vignette */}
           <div className="absolute inset-0 bg-obsidian/10 pointer-events-none" />
 
-          {/* Lens circle — background mirrors exact object-cover geometry × zoom */}
+          {/* Lens circle */}
           <div
-            className="absolute pointer-events-none rounded-full border-2 border-gold/60 shadow-[0_0_0_1px_rgba(0,0,0,0.15),0_8px_32px_rgba(0,0,0,0.3)] overflow-hidden"
+            className="absolute pointer-events-none rounded-full border-2 border-gold/60 overflow-hidden shadow-[0_0_0_1px_rgba(0,0,0,0.15),0_8px_32px_rgba(0,0,0,0.3)]"
             style={{
-              width:              lensSize,
-              height:             lensSize,
-              left:               lens.x - half,
-              top:                lens.y - half,
-              backgroundImage:    `url(${src})`,
-              backgroundRepeat:   "no-repeat",
-              backgroundSize:     `${lens.bsW}px ${lens.bsH}px`,
-              backgroundPosition: `${lens.bgX}px ${lens.bgY}px`,
+              width:  lensSize,
+              height: lensSize,
+              left:   lens.x - half,
+              top:    lens.y - half,
             }}
-          />
+          >
+            {/*
+              Zoomed image inside the lens.
+              Sized to zoom × container so object-cover applies identical
+              cropping as the main image — then translated so the cursor
+              point sits exactly at the lens centre.
+              left = half - x*zoom  →  position x*zoom aligns to lens centre
+            */}
+            <img
+              src={src}
+              alt=""
+              aria-hidden
+              draggable={false}
+              style={{
+                position: "absolute",
+                width:    lens.w * zoom,
+                height:   lens.h * zoom,
+                objectFit: "cover",
+                left:     half - lens.x * zoom,
+                top:      half - lens.y * zoom,
+              }}
+            />
+          </div>
 
           {/* Crosshair dot */}
           <div
