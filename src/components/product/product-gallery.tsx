@@ -2,16 +2,81 @@
 
 import Image from "next/image";
 import { getImageUrl } from "@/lib/utils";
-import { ImageMagnifier } from "@/components/product/image-magnifier";
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { cn } from "@/lib/utils";
-import { ZoomIn, Maximize2, X } from "lucide-react";
+import { X } from "lucide-react";
+
+const ZOOM = 3;
+
+interface CursorState {
+  x: number;        // 0-1 ratio across image width
+  y: number;        // 0-1 ratio across image height
+  rect: DOMRect | null;
+  show: boolean;
+}
 
 export function ProductGallery({ images, name }: { images: string[]; name: string }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [mode, setMode] = useState<"magnify" | "fullscreen">("magnify");
-  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreen, setFullscreen]   = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const touchMoved   = useRef(false);
 
+  const [cursor, setCursor] = useState<CursorState>({
+    x: 0.5, y: 0.5, rect: null, show: false,
+  });
+
+  /* ── Desktop mouse handlers ─────────────────────────────── */
+  const onMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setCursor({
+      x:    Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
+      y:    Math.max(0, Math.min(1, (e.clientY - r.top)  / r.height)),
+      rect: r,
+      show: true,
+    });
+  }, []);
+
+  const onMouseLeave = useCallback(() => setCursor(c => ({ ...c, show: false })), []);
+
+  /* ── Mobile touch handlers ──────────────────────────────── */
+  const onTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    touchMoved.current = false;
+    const t  = e.touches[0];
+    const el = containerRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setCursor({
+      x:    Math.max(0, Math.min(1, (t.clientX - r.left) / r.width)),
+      y:    Math.max(0, Math.min(1, (t.clientY - r.top)  / r.height)),
+      rect: r,
+      show: false, // show only after drag starts
+    });
+  }, []);
+
+  const onTouchMove = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    touchMoved.current = true;
+    const t  = e.touches[0];
+    const el = containerRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setCursor({
+      x:    Math.max(0, Math.min(1, (t.clientX - r.left) / r.width)),
+      y:    Math.max(0, Math.min(1, (t.clientY - r.top)  / r.height)),
+      rect: r,
+      show: true,
+    });
+  }, []);
+
+  const onTouchEnd = useCallback(() => {
+    setCursor(c => ({ ...c, show: false }));
+    if (!touchMoved.current) {
+      setFullscreen(true); // quick tap → fullscreen lightbox
+    }
+  }, []);
+
+  /* ── Early return ───────────────────────────────────────── */
   if (images.length === 0) {
     return (
       <div className="aspect-square bg-pearl flex items-center justify-center">
@@ -22,65 +87,73 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
 
   const activeUrl = getImageUrl(images[activeIndex]);
 
+  /* ── Crosshair box on main image (desktop) ─────────────── */
+  const boxW    = 100 / ZOOM;
+  const boxH    = 100 / ZOOM;
+  const boxLeft = Math.max(0, Math.min(100 - boxW, cursor.x * 100 - boxW / 2));
+  const boxTop  = Math.max(0, Math.min(100 - boxH, cursor.y * 100 - boxH / 2));
+
+  /* ── Zoom panel image position (shared math) ───────────── */
+  const zoomImg = cursor.rect ? {
+    w:    cursor.rect.width  * ZOOM,
+    h:    cursor.rect.height * ZOOM,
+    left: cursor.rect.width  / 2 - cursor.x * cursor.rect.width  * ZOOM,
+    top:  cursor.rect.height / 2 - cursor.y * cursor.rect.height * ZOOM,
+  } : null;
+
+  /* ── Mobile bottom panel dimensions ────────────────────── */
+  // Panel height = 50vw (approx half the image height on mobile)
+  const mobilePanelH = cursor.rect ? cursor.rect.width * 0.55 : 200;
+  const mobileImgL   = cursor.rect
+    ? (typeof window !== "undefined" ? window.innerWidth : cursor.rect.width) / 2
+      - cursor.x * cursor.rect.width * ZOOM
+    : 0;
+  const mobileImgT   = mobilePanelH / 2 - cursor.y * (cursor.rect?.height ?? 0) * ZOOM;
+
   return (
     <div className="space-y-4">
-      {/* Mode toggle */}
-      <div className="flex items-center gap-4 justify-end">
-        <button
-          onClick={() => setMode("magnify")}
-          title="Lens magnifier"
-          className={cn(
-            "flex items-center gap-1.5 text-xs tracking-wider uppercase transition-colors duration-200",
-            mode === "magnify" ? "text-gold" : "text-silver hover:text-ash"
-          )}
-        >
-          <ZoomIn className="w-3.5 h-3.5" />
-          Lens
-        </button>
-        <span className="text-silver/30 text-xs">·</span>
-        <button
-          onClick={() => setMode("fullscreen")}
-          title="Full view"
-          className={cn(
-            "flex items-center gap-1.5 text-xs tracking-wider uppercase transition-colors duration-200",
-            mode === "fullscreen" ? "text-gold" : "text-silver hover:text-ash"
-          )}
-        >
-          <Maximize2 className="w-3.5 h-3.5" />
-          Full
-        </button>
-      </div>
+      {/* ── Main image ──────────────────────────────────────── */}
+      <div
+        ref={containerRef}
+        className="aspect-square overflow-hidden bg-pearl relative select-none"
+        onMouseMove={onMouseMove}
+        onMouseLeave={onMouseLeave}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onClick={() => { if (!touchMoved.current) setFullscreen(true); }}
+        style={{ cursor: cursor.show ? "crosshair" : "zoom-in" }}
+      >
+        <img
+          src={activeUrl}
+          alt={`${name} — Image ${activeIndex + 1}`}
+          className="w-full h-full object-cover"
+          draggable={false}
+        />
 
-      {/* Main image */}
-      <div className="aspect-square overflow-hidden bg-pearl relative">
-        {mode === "magnify" ? (
-          <>
-            <ImageMagnifier
-              src={activeUrl}
-              alt={`${name} — Image ${activeIndex + 1}`}
-              zoom={3}
-              lensSize={180}
-            />
-            {/* Hint */}
-            <div className="absolute bottom-3 left-3 bg-obsidian/60 text-ivory text-[10px] tracking-wider uppercase px-2 py-1 pointer-events-none select-none">
-              Hover to inspect detail
-            </div>
-          </>
-        ) : (
-          <button
-            className="w-full h-full"
-            onClick={() => setFullscreen(true)}
-          >
-            <img
-              src={activeUrl}
-              alt={`${name} — Image ${activeIndex + 1}`}
-              className="w-full h-full object-cover cursor-zoom-in"
-            />
-          </button>
+        {/* Crosshair selection box — desktop only */}
+        {cursor.show && (
+          <div
+            className="absolute pointer-events-none border border-gold/70 bg-white/8 hidden lg:block"
+            style={{
+              left:   `${boxLeft}%`,
+              top:    `${boxTop}%`,
+              width:  `${boxW}%`,
+              height: `${boxH}%`,
+            }}
+          />
         )}
+
+        {/* Hints */}
+        <div className="lg:hidden absolute bottom-3 left-3 bg-obsidian/60 text-ivory text-[10px] tracking-wider uppercase px-2 py-1 pointer-events-none select-none">
+          Touch &amp; drag to inspect · Tap for full view
+        </div>
+        <div className="hidden lg:block absolute bottom-3 left-3 bg-obsidian/60 text-ivory text-[10px] tracking-wider uppercase px-2 py-1 pointer-events-none select-none">
+          Hover to inspect · Click for full view
+        </div>
       </div>
 
-      {/* Thumbnails */}
+      {/* ── Thumbnails ──────────────────────────────────────── */}
       {images.length > 1 && (
         <div className="flex gap-3 overflow-x-auto pb-2">
           {images.map((img, i) => (
@@ -106,7 +179,70 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
         </div>
       )}
 
-      {/* Fullscreen lightbox */}
+      {/* ── Desktop zoom panel ──────────────────────────────── */}
+      {/* Fixed, appears to the right of the main image */}
+      {cursor.show && cursor.rect && zoomImg && (
+        <div
+          className="fixed z-50 overflow-hidden bg-pearl border border-gold/20 shadow-[0_8px_60px_rgba(0,0,0,0.28)] hidden lg:block"
+          style={{
+            left:   cursor.rect.right + 16,
+            top:    cursor.rect.top,
+            width:  cursor.rect.width,
+            height: cursor.rect.height,
+          }}
+        >
+          <img
+            src={activeUrl}
+            alt=""
+            aria-hidden
+            draggable={false}
+            style={{
+              position:  "absolute",
+              width:     zoomImg.w,
+              height:    zoomImg.h,
+              objectFit: "cover",
+              left:      zoomImg.left,
+              top:       zoomImg.top,
+            }}
+          />
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent pointer-events-none" />
+          <div className="absolute bottom-3 right-3 bg-obsidian/60 text-ivory text-[10px] tracking-wider uppercase px-2 py-1 pointer-events-none">
+            {ZOOM}× Detail
+          </div>
+        </div>
+      )}
+
+      {/* ── Mobile zoom panel ───────────────────────────────── */}
+      {/* Fixed bottom sheet — appears on touch-drag, hides on lift */}
+      {cursor.show && cursor.rect && (
+        <div
+          className="fixed bottom-0 left-0 right-0 z-40 lg:hidden overflow-hidden bg-pearl border-t border-gold/30 shadow-[0_-8px_40px_rgba(0,0,0,0.22)]"
+          style={{ height: mobilePanelH }}
+        >
+          <img
+            src={activeUrl}
+            alt=""
+            aria-hidden
+            draggable={false}
+            style={{
+              position:  "absolute",
+              width:     cursor.rect.width * ZOOM,
+              height:    cursor.rect.height * ZOOM,
+              objectFit: "cover",
+              left:      mobileImgL,
+              top:       mobileImgT,
+            }}
+          />
+          {/* Gold top line */}
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent pointer-events-none" />
+          {/* Label */}
+          <div className="absolute top-2 right-3 bg-obsidian/60 text-ivory text-[10px] tracking-wider uppercase px-2 py-1 pointer-events-none">
+            {ZOOM}× Detail
+          </div>
+        </div>
+      )}
+
+      {/* ── Fullscreen lightbox ──────────────────────────────── */}
       {fullscreen && (
         <div
           className="fixed inset-0 z-50 bg-obsidian/95 flex items-center justify-center p-4 animate-fade-in-slow"
