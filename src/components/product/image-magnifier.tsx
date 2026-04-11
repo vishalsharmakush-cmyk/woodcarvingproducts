@@ -24,7 +24,9 @@ export function ImageMagnifier({
     y: number;        // lens center Y relative to container
     bgX: number;      // background-position X
     bgY: number;      // background-position Y
-  }>({ visible: false, x: 0, y: 0, bgX: 0, bgY: 0 });
+    w: number;        // container width (for background-size)
+    h: number;        // container height (for background-size)
+  }>({ visible: false, x: 0, y: 0, bgX: 0, bgY: 0, w: 0, h: 0 });
 
   const half = lensSize / 2;
 
@@ -44,11 +46,12 @@ export function ImageMagnifier({
       x = Math.max(half, Math.min(rect.width  - half, x));
       y = Math.max(half, Math.min(rect.height - half, y));
 
-      // Background position: offset so the hovered point is centred in lens
+      // Background size = container * zoom (in px), so cursor position maps correctly
+      // bgX/bgY offset the background so the hovered point is centred in the lens
       const bgX = -(x * zoom - half);
       const bgY = -(y * zoom - half);
 
-      setLens({ visible: true, x, y, bgX, bgY });
+      setLens({ visible: true, x, y, bgX, bgY, w: rect.width, h: rect.height });
     },
     [zoom, half]
   );
@@ -97,7 +100,7 @@ export function ImageMagnifier({
               top:    lens.y - half,
               backgroundImage:    `url(${src})`,
               backgroundRepeat:   "no-repeat",
-              backgroundSize:     `${zoom * 100}%`,
+              backgroundSize:     `${lens.w * zoom}px ${lens.h * zoom}px`,
               backgroundPosition: `${lens.bgX}px ${lens.bgY}px`,
             }}
           />
