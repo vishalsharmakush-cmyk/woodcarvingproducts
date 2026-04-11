@@ -5,18 +5,19 @@ export function CraftsmanshipSection() {
     <section className="py-(--spacing-section) bg-obsidian text-ivory overflow-hidden">
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          {/* Image */}
+          {/* Map */}
           <div className="relative aspect-[4/5] overflow-hidden">
-            <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{
-                backgroundImage: "url('/images/craft-story.jpg')",
-              }}
+            <iframe
+              src="https://maps.google.com/maps?q=Saharanpur,Uttar+Pradesh,India&output=embed&z=13"
+              className="absolute inset-0 w-full h-full border-0 grayscale"
+              loading="lazy"
+              title="Saharanpur, Uttar Pradesh, India"
             />
-            {/* Fallback gradient */}
-            <div className="absolute inset-0 bg-gradient-to-br from-walnut/60 to-obsidian/40" />
-            <div className="absolute bottom-6 left-6 right-6">
-              <p className="text-xs tracking-[0.3em] uppercase text-gold/80">
+            {/* Dark overlay for brand tone */}
+            <div className="absolute inset-0 bg-obsidian/30 pointer-events-none" />
+            {/* Label */}
+            <div className="absolute bottom-6 left-6 right-6 pointer-events-none">
+              <p className="text-xs tracking-[0.3em] uppercase text-gold/90 drop-shadow">
                 Saharanpur, India
               </p>
             </div>
