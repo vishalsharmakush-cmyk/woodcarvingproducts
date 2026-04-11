@@ -4,6 +4,7 @@ export function CtaSection() {
   return (
     <section className="py-(--spacing-section) bg-ivory">
       <div className="max-w-4xl mx-auto px-6 text-center">
+        <div className="w-16 h-px bg-gold mx-auto mb-8" />
         <p className="text-gold text-xs tracking-[0.4em] uppercase mb-6">
           Your Vision, Our Craft
         </p>
@@ -18,7 +19,7 @@ export function CtaSection() {
         </p>
         <Link
           href="/custom"
-          className="inline-block text-sm tracking-[0.2em] uppercase bg-obsidian text-ivory px-10 py-5 hover:bg-charcoal transition-all duration-500"
+          className="inline-block text-sm tracking-[0.2em] uppercase bg-obsidian text-ivory px-10 py-5 hover:bg-graphite hover:shadow-[0_8px_32px_rgba(0,0,0,0.18)] transition-all duration-500"
         >
           Start Your Custom Design
         </Link>

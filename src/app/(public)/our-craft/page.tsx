@@ -71,8 +71,11 @@ export default function OurCraftPage() {
                   title: "Finishing",
                   desc: "Multiple rounds of sanding, polishing, and finishing bring out the wood's natural beauty and ensure lasting quality.",
                 },
-              ].map((item) => (
+              ].map((item, idx) => (
                 <div key={item.title} className="border-t border-gold/30 pt-6">
+                  <span className="font-heading text-6xl text-gold/12 leading-none mb-1 block select-none">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
                   <h3 className="font-heading text-xl text-obsidian mb-3">
                     {item.title}
                   </h3>

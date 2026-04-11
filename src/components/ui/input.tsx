@@ -11,7 +11,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="space-y-2">
         {label && (
-          <label htmlFor={id} className="block text-sm tracking-wide uppercase text-ash">
+          <label htmlFor={id} className="block text-sm font-medium text-ash">
             {label}
           </label>
         )}

@@ -25,8 +25,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               variant === "ghost",
           },
           {
-            "text-xs px-4 py-2": size === "sm",
-            "text-sm px-6 py-3": size === "md",
+            "text-sm px-4 py-2.5": size === "sm",
+            "text-sm px-6 py-3.5": size === "md",
             "text-base px-8 py-4": size === "lg",
           },
           className

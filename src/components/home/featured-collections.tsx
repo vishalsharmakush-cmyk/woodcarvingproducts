@@ -3,6 +3,14 @@ import { CATEGORIES } from "@/lib/constants";
 
 const FEATURED_CATEGORIES = CATEGORIES.slice(0, 4);
 
+// Warm wood-tone gradient per card — distinct earthy identity for each collection
+const CARD_GRADIENTS = [
+  "from-walnut/70 via-walnut/30 to-obsidian",      // warm chestnut brown
+  "from-teak/30 via-graphite to-charcoal",          // golden amber
+  "from-[#2C3D2E]/80 via-charcoal to-obsidian",    // deep forest
+  "from-rosewood/45 via-charcoal to-obsidian",      // rosewood burgundy
+];
+
 export function FeaturedCollections() {
   return (
     <section className="py-(--spacing-section) bg-ivory">
@@ -26,8 +34,7 @@ export function FeaturedCollections() {
               className="group relative aspect-[3/4] overflow-hidden bg-charcoal"
               style={{ animationDelay: `${i * 0.1}s` }}
             >
-              {/* Placeholder gradient — replace with actual images */}
-              <div className="absolute inset-0 bg-gradient-to-br from-charcoal to-graphite group-hover:scale-105 transition-transform duration-700" />
+              <div className={`absolute inset-0 bg-gradient-to-br ${CARD_GRADIENTS[i]} group-hover:scale-105 transition-transform duration-700`} />
               <div className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-obsidian/20 to-transparent" />
 
               <div className="absolute bottom-0 left-0 right-0 p-6">

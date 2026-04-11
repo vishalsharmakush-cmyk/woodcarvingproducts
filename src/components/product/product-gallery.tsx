@@ -5,7 +5,7 @@ import { getImageUrl } from "@/lib/utils";
 import { ImageMagnifier } from "@/components/product/image-magnifier";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { ZoomIn, Maximize2 } from "lucide-react";
+import { ZoomIn, Maximize2, X } from "lucide-react";
 
 export function ProductGallery({ images, name }: { images: string[]; name: string }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -25,30 +25,28 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
   return (
     <div className="space-y-4">
       {/* Mode toggle */}
-      <div className="flex items-center gap-2 justify-end">
-        <span className="text-xs text-silver uppercase tracking-wider">View:</span>
+      <div className="flex items-center gap-4 justify-end">
         <button
           onClick={() => setMode("magnify")}
+          title="Lens magnifier"
           className={cn(
-            "flex items-center gap-1.5 text-xs px-3 py-1.5 border transition-colors",
-            mode === "magnify"
-              ? "border-gold text-gold bg-gold/5"
-              : "border-silver/20 text-silver hover:border-silver/40"
+            "flex items-center gap-1.5 text-xs tracking-wider uppercase transition-colors duration-200",
+            mode === "magnify" ? "text-gold" : "text-silver hover:text-ash"
           )}
         >
-          <ZoomIn className="w-3 h-3" />
+          <ZoomIn className="w-3.5 h-3.5" />
           Lens
         </button>
+        <span className="text-silver/30 text-xs">·</span>
         <button
           onClick={() => setMode("fullscreen")}
+          title="Full view"
           className={cn(
-            "flex items-center gap-1.5 text-xs px-3 py-1.5 border transition-colors",
-            mode === "fullscreen"
-              ? "border-gold text-gold bg-gold/5"
-              : "border-silver/20 text-silver hover:border-silver/40"
+            "flex items-center gap-1.5 text-xs tracking-wider uppercase transition-colors duration-200",
+            mode === "fullscreen" ? "text-gold" : "text-silver hover:text-ash"
           )}
         >
-          <Maximize2 className="w-3 h-3" />
+          <Maximize2 className="w-3.5 h-3.5" />
           Full
         </button>
       </div>
@@ -93,7 +91,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
                 "w-20 h-20 flex-shrink-0 overflow-hidden transition-all duration-300",
                 i === activeIndex
                   ? "ring-2 ring-gold opacity-100"
-                  : "opacity-50 hover:opacity-80"
+                  : "opacity-60 hover:opacity-90"
               )}
             >
               <Image
@@ -115,10 +113,10 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
           onClick={() => setFullscreen(false)}
         >
           <button
-            className="absolute top-6 right-6 text-ivory/60 hover:text-ivory transition-colors"
+            className="absolute top-6 right-6 w-10 h-10 rounded-full bg-ivory/10 flex items-center justify-center hover:bg-ivory/20 transition-colors text-ivory"
             onClick={() => setFullscreen(false)}
           >
-            ✕
+            <X className="w-5 h-5" />
           </button>
           <img
             src={activeUrl}

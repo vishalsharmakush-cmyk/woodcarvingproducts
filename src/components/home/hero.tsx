@@ -7,11 +7,11 @@ export function Hero() {
       {/* Background */}
       <div className="absolute inset-0 bg-obsidian">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-35 scale-[1.04]"
+          className="absolute inset-0 bg-cover bg-center opacity-55 scale-[1.04]"
           style={{ backgroundImage: "url('/images/hero.jpg')" }}
         />
         {/* Layered gradients for depth */}
-        <div className="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/20 to-obsidian/90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-obsidian/60 via-obsidian/15 to-obsidian/90" />
         <div className="absolute inset-0 bg-gradient-to-r from-obsidian/30 via-transparent to-obsidian/30" />
       </div>
 
@@ -30,7 +30,7 @@ export function Hero() {
           <span className="text-gold italic">Carved in Wood</span>
         </h1>
 
-        <p className="text-ivory/50 text-lg sm:text-xl max-w-2xl mx-auto mb-12 animate-fade-in animate-delay-2 leading-relaxed">
+        <p className="text-ivory/70 text-lg sm:text-xl max-w-2xl mx-auto mb-12 animate-fade-in animate-delay-2 leading-relaxed">
           Bespoke furniture handcrafted by master artisans for the world&apos;s
           most discerning homes
         </p>

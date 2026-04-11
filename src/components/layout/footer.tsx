@@ -8,9 +8,9 @@ export function Footer() {
   return (
     <footer className="bg-obsidian text-ivory/60">
       <div className="max-w-7xl mx-auto px-6 py-20">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-12 md:gap-8">
           {/* Brand */}
-          <div className="md:col-span-1">
+          <div className="md:col-span-2">
             <h3 className="font-heading text-3xl text-ivory mb-4">HYS</h3>
             <p className="text-sm leading-relaxed">
               Master-crafted furniture from the woodcarving capital of India.
@@ -91,7 +91,7 @@ export function Footer() {
           <p className="text-xs text-ivory/30">
             &copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
           </p>
-          <p className="text-xs text-ivory/20">
+          <p className="text-xs text-ivory/35">
             Handcrafted with pride in Saharanpur, India
           </p>
         </div>

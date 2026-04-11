@@ -32,7 +32,7 @@ export function CraftsmanshipSection() {
               <br />
               Woodcarving Excellence
             </h2>
-            <div className="space-y-6 text-ivory/60 leading-relaxed">
+            <div className="space-y-6 text-ivory/75 leading-relaxed">
               <p>
                 Saharanpur — a city where wood speaks. For over two centuries,
                 master craftsmen have transformed raw timber into breathtaking

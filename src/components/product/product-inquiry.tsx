@@ -30,9 +30,12 @@ export function ProductInquiry({ product }: Props) {
         <p className="text-xs tracking-[0.35em] uppercase text-gold mb-3">
           {product.category.replace(/-/g, " ")}
         </p>
-        <h1 className="font-heading text-4xl sm:text-5xl text-obsidian leading-[1.1] mb-5">
-          {product.name}
-        </h1>
+        <div className="flex items-start justify-between gap-4 mb-5">
+          <h1 className="font-heading text-4xl sm:text-5xl text-obsidian leading-[1.1]">
+            {product.name}
+          </h1>
+          <WishlistButton productId={product.id} productName={product.name} />
+        </div>
         {product.description && (
           <p className="text-ash leading-relaxed text-[1.05rem]">
             {product.description}
@@ -77,7 +80,7 @@ export function ProductInquiry({ product }: Props) {
 
       {/* Artisan Story */}
       {product.artisan_story && (
-        <div className="space-y-2">
+        <div className="bg-pearl border-l-2 border-gold/40 pl-5 py-4 pr-4 space-y-2">
           <p className="text-xs tracking-[0.3em] uppercase text-gold">
             The Craft Behind This Piece
           </p>
@@ -108,9 +111,6 @@ export function ProductInquiry({ product }: Props) {
           personalised quote from our design team.
         </p>
       )}
-
-      {/* Wishlist */}
-      <WishlistButton productId={product.id} productName={product.name} />
 
       {/* CTA */}
       <div className="space-y-3 pt-2">

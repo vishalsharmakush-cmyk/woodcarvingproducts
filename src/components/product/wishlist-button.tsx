@@ -89,7 +89,7 @@ export function WishlistButton({ productId, productName }: Props) {
           onClick={() => setShowModal(false)}
         >
           <div
-            className="bg-ivory w-full max-w-sm p-8 shadow-2xl"
+            className="bg-pearl w-full max-w-sm p-8 shadow-2xl border-t-4 border-gold"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="text-xs uppercase tracking-[0.3em] text-gold mb-2">

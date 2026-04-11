@@ -43,12 +43,12 @@ export default async function CollectionPage({ params }: Props) {
         </div>
 
         {/* Category Nav */}
-        <div className="flex flex-wrap justify-center gap-4 mb-16">
+        <div className="flex overflow-x-auto sm:flex-wrap sm:justify-center gap-3 sm:gap-4 mb-16 -mx-6 px-6 sm:mx-0 sm:px-0 pb-1">
           {CATEGORIES.map((c) => (
             <Link
               key={c.slug}
               href={`/collections/${c.slug}`}
-              className={`text-xs tracking-[0.15em] uppercase px-4 py-2 border transition-all duration-300 ${
+              className={`flex-shrink-0 text-xs tracking-[0.15em] uppercase px-4 py-2 border transition-all duration-300 ${
                 c.slug === category
                   ? "border-gold text-gold"
                   : "border-silver/30 text-silver hover:border-gold/50 hover:text-ash"

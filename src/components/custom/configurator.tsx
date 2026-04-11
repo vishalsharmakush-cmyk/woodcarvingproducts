@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import { StepFurnitureType } from "./step-furniture-type";
 import { StepStyle } from "./step-style";
 import { StepWood } from "./step-wood";
@@ -48,12 +48,12 @@ export function Configurator() {
     <div className="max-w-3xl mx-auto">
       {/* Progress */}
       <div className="mb-16">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center mb-4">
           {STEPS.map((label, i) => (
-            <div key={label} className="flex items-center">
+            <Fragment key={label}>
               <div
                 className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-500",
+                  "w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-500",
                   i < step
                     ? "bg-gold text-obsidian"
                     : i === step
@@ -66,12 +66,12 @@ export function Configurator() {
               {i < STEPS.length - 1 && (
                 <div
                   className={cn(
-                    "hidden sm:block w-12 lg:w-20 h-px mx-2 transition-colors duration-500",
+                    "flex-1 hidden sm:block h-px mx-1 transition-colors duration-500",
                     i < step ? "bg-gold" : "bg-silver/20"
                   )}
                 />
               )}
-            </div>
+            </Fragment>
           ))}
         </div>
         <p className="text-center text-xs tracking-[0.2em] uppercase text-ash">

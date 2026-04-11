@@ -13,7 +13,7 @@ export function ProductCard({ product }: { product: Product }) {
       : null);
 
   return (
-    <Link href={`/product/${product.id}`} className="group block">
+    <Link href={`/product/${product.id}`} className="group block hover:-translate-y-0.5 transition-transform duration-300">
 
       {/* Image container */}
       <div className="relative aspect-[3/4] overflow-hidden bg-pearl mb-5">
@@ -54,7 +54,7 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
 
       {/* Info */}
-      <div className="space-y-1.5">
+      <div className="space-y-2 pb-6 border-b border-silver/10">
         <h3 className="font-heading text-xl text-obsidian group-hover:text-gold transition-colors duration-300 leading-snug">
           {product.name}
         </h3>
