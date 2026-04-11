@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { cn, compressImage } from "@/lib/utils";
 import { Upload, X } from "lucide-react";
 import { useCallback, useState } from "react";
 
@@ -22,17 +22,18 @@ export function FileUpload({
   const [error, setError] = useState<string | null>(null);
 
   const handleFile = useCallback(
-    (file: File) => {
+    async (file: File) => {
       setError(null);
-      if (file.size > maxSizeMB * 1024 * 1024) {
-        setError(`File must be under ${maxSizeMB}MB`);
-        return;
+      try {
+        const compressed = await compressImage(file);
+        const url = URL.createObjectURL(compressed);
+        setPreview(url);
+        onFileSelect(compressed);
+      } catch {
+        setError("Could not process image. Please try a different file.");
       }
-      const url = URL.createObjectURL(file);
-      setPreview(url);
-      onFileSelect(file);
     },
-    [maxSizeMB, onFileSelect]
+    [onFileSelect]
   );
 
   const handleDrop = useCallback(

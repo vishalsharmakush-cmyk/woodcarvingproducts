@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { Camera, Image as ImageIcon, SwitchCamera } from "lucide-react";
+import { compressImage } from "@/lib/utils";
 
 const MAX_SIZE_MB = 10;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
@@ -27,22 +28,23 @@ export function SmartUpload({ onFile, onError, uploading = false, label = "Add P
   const frontRef = useRef<HTMLInputElement>(null);
   const gallRef  = useRef<HTMLInputElement>(null);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > MAX_SIZE_MB * 1024 * 1024) {
-      onError?.(`File too large. Maximum size is ${MAX_SIZE_MB} MB.`);
-      e.target.value = "";
-      return;
-    }
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      onError?.("Invalid file type. Only JPEG, PNG, WebP, and AVIF are allowed.");
-      e.target.value = "";
-      return;
-    }
-    onFile(file);
-    // Reset so same file can be re-selected
     e.target.value = "";
+
+    if (!ALLOWED_TYPES.includes(file.type) && !file.type.startsWith("image/")) {
+      onError?.("Invalid file type. Only JPEG, PNG, WebP, and AVIF are allowed.");
+      return;
+    }
+
+    try {
+      // Compress all images before upload — keeps size well under 10 MB
+      const compressed = await compressImage(file);
+      onFile(compressed);
+    } catch {
+      onError?.("Could not process image. Please try a different file.");
+    }
   };
 
   if (uploading) {
