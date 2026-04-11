@@ -30,12 +30,15 @@ export function Header() {
 
   const isActive = (segment: string) => pathname.startsWith(`/${segment}`);
 
+  // Transparent only on the homepage before scroll — all other pages get the solid header immediately
+  const isHome = pathname === "/";
+
   return (
     <>
       <header
         className={cn(
           "fixed top-0 left-0 right-0 z-40 transition-all duration-700",
-          scrolled || mobileOpen
+          !isHome || scrolled || mobileOpen
             ? "bg-obsidian/95 backdrop-blur-md py-4"
             : "bg-transparent py-6"
         )}
