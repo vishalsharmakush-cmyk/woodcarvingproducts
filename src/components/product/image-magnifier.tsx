@@ -55,9 +55,10 @@ export function ImageMagnifier({ src, alt, zoom = 4, lensSize = 200 }: Props) {
             style={{ width: lensSize, height: lensSize, left: pos.x - half, top: pos.y - half }}
           >
             {/*
-              Place the full-size image inside the lens, offset so the cursor
-              sits at the lens centre. Then scale(zoom) from the cursor point —
-              CSS keeps the cursor at the centre while zooming everything around it.
+              Render the image at (zoom × container) size so object-cover
+              crops identically to the main image but at zoom magnification.
+              Then position it so the cursor point (pos.x * zoom, pos.y * zoom)
+              lands exactly at the lens centre (half, half).
             */}
             <img
               src={src}
@@ -65,14 +66,12 @@ export function ImageMagnifier({ src, alt, zoom = 4, lensSize = 200 }: Props) {
               aria-hidden
               draggable={false}
               style={{
-                position:        "absolute",
-                width:           pos.w,
-                height:          pos.h,
-                objectFit:       "cover",
-                left:            half - pos.x,
-                top:             half - pos.y,
-                transform:       `scale(${zoom})`,
-                transformOrigin: `${pos.x}px ${pos.y}px`,
+                position:  "absolute",
+                width:     pos.w * zoom,
+                height:    pos.h * zoom,
+                objectFit: "cover",
+                left:      half - pos.x * zoom,
+                top:       half - pos.y * zoom,
               }}
             />
           </div>
