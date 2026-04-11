@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Camera, Image as ImageIcon, SwitchCamera } from "lucide-react";
+import { Camera, Image as ImageIcon } from "lucide-react";
 import { compressImage } from "@/lib/utils";
 
 const MAX_SIZE_MB = 10;
@@ -25,7 +25,6 @@ interface Props {
  */
 export function SmartUpload({ onFile, onError, uploading = false, label = "Add Photo" }: Props) {
   const rearRef  = useRef<HTMLInputElement>(null);
-  const frontRef = useRef<HTMLInputElement>(null);
   const gallRef  = useRef<HTMLInputElement>(null);
 
   const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,17 +73,6 @@ export function SmartUpload({ onFile, onError, uploading = false, label = "Add P
           Rear Camera
         </button>
 
-        {/* Front camera */}
-        <button
-          type="button"
-          onClick={() => frontRef.current?.click()}
-          className="flex items-center gap-2 px-4 py-2.5 border border-silver/30 text-sm text-ash hover:border-gold/50 hover:text-obsidian transition-colors"
-          title="Open front camera"
-        >
-          <SwitchCamera className="w-4 h-4 text-silver" />
-          Front Camera
-        </button>
-
         {/* Gallery */}
         <button
           type="button"
@@ -107,14 +95,6 @@ export function SmartUpload({ onFile, onError, uploading = false, label = "Add P
         type="file"
         accept="image/*"
         capture="environment"
-        className="hidden"
-        onChange={handleChange}
-      />
-      <input
-        ref={frontRef}
-        type="file"
-        accept="image/*"
-        capture="user"
         className="hidden"
         onChange={handleChange}
       />
