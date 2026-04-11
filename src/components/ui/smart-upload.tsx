@@ -15,13 +15,9 @@ interface Props {
 }
 
 /**
- * Smart upload button with three options:
- * - Rear camera  (capture="environment") — best for products, highest quality
- * - Front camera (capture="user")
- * - Gallery      — pick existing photo
- *
- * On desktop, all three open the file picker (camera inputs degrade gracefully).
- * On mobile, camera inputs open the native camera app directly.
+ * Upload button with two options:
+ * - Rear camera (capture="environment") — opens native camera on mobile
+ * - Gallery     — pick existing photo from device
  */
 export function SmartUpload({ onFile, onError, uploading = false, label = "Add Photo" }: Props) {
   const rearRef  = useRef<HTMLInputElement>(null);
