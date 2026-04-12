@@ -66,6 +66,21 @@ export async function getFeaturedProducts(limit = 8): Promise<Product[]> {
   return data ?? [];
 }
 
+export async function getNewArrivals(limit = 8): Promise<Product[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("status", "live")
+    .eq("is_new_arrival", true)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function getProduct(id: string): Promise<Product | null> {
   const supabase = await createClient();
 

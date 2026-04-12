@@ -40,6 +40,7 @@ export interface Product {
   tags: string[];
   images: string[];
   is_featured: boolean;
+  is_new_arrival: boolean;
   status: ProductStatus;
 
   // Pricing (stored in paise, display as ₹)
