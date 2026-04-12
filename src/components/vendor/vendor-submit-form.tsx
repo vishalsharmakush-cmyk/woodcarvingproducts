@@ -79,7 +79,6 @@ export function VendorSubmitForm({ vendorId }: Props) {
           price_range:        priceRange || null,
           images,
           is_featured:        false,
-          is_new_arrival:     false,
           status:             "draft",
           is_custom_available:true,
           sort_order:         0,

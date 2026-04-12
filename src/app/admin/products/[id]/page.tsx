@@ -42,8 +42,7 @@ export default function ProductEditPage() {
   const [dimensions, setDimensions]   = useState("");
   const [weight, setWeight]           = useState("");
   const [tags, setTags]               = useState("");
-  const [isFeatured, setIsFeatured]       = useState(false);
-  const [isNewArrival, setIsNewArrival]   = useState(false);
+  const [isFeatured, setIsFeatured]   = useState(false);
   const [images, setImages]           = useState<string[]>([]);
   const [status, setStatus]           = useState<"live" | "draft" | "archived">("live");
 
@@ -78,7 +77,6 @@ export default function ProductEditPage() {
           setWeight(p.weight ?? "");
           setTags(p.tags.join(", "));
           setIsFeatured(p.is_featured);
-          setIsNewArrival(p.is_new_arrival ?? false);
           setImages(p.images);
           setStatus(p.status ?? "live");
           setPriceRange(p.price_range ?? "");
@@ -122,7 +120,6 @@ export default function ProductEditPage() {
     weight:              weight || null,
     tags:                tags.split(",").map((t) => t.trim()).filter(Boolean),
     is_featured:         isFeatured,
-    is_new_arrival:      isNewArrival,
     images,
     status,
     price_range:         priceRange || null,
@@ -334,7 +331,7 @@ export default function ProductEditPage() {
         />
 
         {/* ── Flags ── */}
-        <div className="flex flex-wrap items-center gap-8">
+        <div className="flex items-center gap-8">
           <label className="flex items-center gap-3 cursor-pointer">
             <input
               id="featured"
@@ -343,17 +340,7 @@ export default function ProductEditPage() {
               onChange={(e) => setIsFeatured(e.target.checked)}
               className="w-4 h-4 accent-gold"
             />
-            <span className="text-sm text-ash">Bestseller</span>
-          </label>
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              id="newArrival"
-              type="checkbox"
-              checked={isNewArrival}
-              onChange={(e) => setIsNewArrival(e.target.checked)}
-              className="w-4 h-4 accent-gold"
-            />
-            <span className="text-sm text-ash">New Arrival</span>
+            <span className="text-sm text-ash">Mark as Featured</span>
           </label>
           <label className="flex items-center gap-3 cursor-pointer">
             <input

@@ -34,11 +34,11 @@ export function ProductCard({ product }: { product: Product }) {
         {/* Hover overlay */}
         <div className="absolute inset-0 bg-obsidian/0 group-hover:bg-obsidian/8 transition-colors duration-500" />
 
-        {/* Bestseller / New Arrival badge */}
-        {(product.is_featured || product.is_new_arrival) && (
-          <div className="absolute top-3 right-3">
+        {/* Featured badge */}
+        {product.is_featured && (
+          <div className="absolute top-3 left-3">
             <span className="bg-gold text-obsidian text-[10px] uppercase tracking-[0.15em] px-2 py-1 font-medium">
-              {product.is_featured ? "Bestseller" : "New Arrival"}
+              Featured
             </span>
           </div>
         )}
