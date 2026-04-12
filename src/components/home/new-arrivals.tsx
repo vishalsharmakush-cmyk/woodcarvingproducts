@@ -11,6 +11,12 @@ export async function NewArrivals() {
   }
   if (products.length === 0) return null;
 
+  const cols =
+    products.length === 1 ? "grid-cols-1 max-w-xs mx-auto" :
+    products.length === 2 ? "grid-cols-2 max-w-lg mx-auto" :
+    products.length === 3 ? "grid-cols-3 max-w-2xl mx-auto" :
+    "grid-cols-2 lg:grid-cols-4";
+
   return (
     <section className="py-14 sm:py-20 bg-pearl">
       <div className="max-w-7xl mx-auto px-6">
@@ -23,7 +29,7 @@ export async function NewArrivals() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8">
+        <div className={`grid gap-5 sm:gap-8 ${cols}`}>
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
